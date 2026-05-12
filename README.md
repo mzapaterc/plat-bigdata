@@ -36,10 +36,8 @@ Project Organization
     │   ├── __init__.py    <- Makes src a Python module
     │   │
     │   ├── data           <- Scripts to download or generate data
-    │   │   └── make_dataset.py
     │   │
     │   ├── features       <- Scripts to turn raw data into features for modeling
-    │   │   └── build_features.py
     │   │
     │   ├── models         <- Scripts to train models and then use trained models to make
     │   │   │                 predictions
@@ -50,6 +48,71 @@ Project Organization
     │       └── visualize.py
     │
     └── tox.ini            <- tox file with settings for running tox; see tox.readthedocs.io
+
+# 🛠️ Análisis de Supervivencia: Optimización de Bombas Industriales
+
+Este repositorio contiene un pipeline profesional de **Survival Analysis** diseñado para predecir el tiempo de falla en componentes críticos. El proyecto implementa múltiples familias de modelos (AFT y Cox) con un sistema de seguimiento de experimentos mediante **MLflow** y despliegue contenedorizado con **Docker**.
+
+## 📊 Resumen del Proyecto
+
+El objetivo es modelar la confiabilidad de bombas industriales basándose en variables operativas y mantenimientos. Tras la experimentación, se seleccionó un modelo basado en su capacidad predictiva y ajuste estadístico.
+
+### Resultados Clave:
+* **Modelo Seleccionado:** AFT Log-Normal (por su robustez frente a Weibull y Log-Logistic).
+* **Métrica de Desempeño:** C-index de **0.675** en el set de prueba.
+* **Trazabilidad:** Cada modelo registrado incluye su propio objeto de escalado (`scaler.pkl`) para asegurar la consistencia en la inferencia.
+
+---
+
+## 🏗️ Estructura del Proyecto
+
+El código sigue una arquitectura modular para facilitar el mantenimiento y la escalabilidad:
+
+* `src/data_prep.py`: Carga de datos desde Excel, limpieza y transformación mediante `StandardScaler`.
+* `src/train_aft.py`: Entrenamiento de la familia AFT (Log-Normal, Weibull, Log-Logistic).
+* `src/train_penalized.py`: Modelos de Cox PH (Base y Reducido) y regularización (Lasso y Elastic Net).
+* `src/utils.py`: Utilidades para la persistencia de artefactos binarios en MLflow.
+* `main.py`: Orquestador principal que ejecuta el pipeline completo.
+
+---
+
+## 🚀 Guía de Uso
+
+### Requisitos Previos
+* [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado y en ejecución.
+
+### Ejecución con Docker (Recomendado)
+Para evitar conflictos de librerías y asegurar la reproducibilidad, el proyecto está totalmente dockerizado:
+
+1.  **Construir la imagen:**
+    ```bash
+    docker build -t bombas-survival .
+    ```
+
+2.  **Correr el contenedor:**
+    ```bash
+    docker run -p 5050:5050 bombas-survival
+    ```
+
+3.  **Ver resultados:**
+    Una vez que el pipeline termine el entrenamiento, abre tu navegador en:
+    [http://localhost:5050](http://localhost:5050)
+
+### Ejecución en Local
+1.  Crear entorno virtual: `python -m venv venv && source venv/bin/activate`
+2.  Instalar dependencias: `pip install -r requirements.txt`
+3.  Ejecutar: `python main.py`
+4.  Lanzar UI: `mlflow ui --port 5050`
+
+---
+
+## 🧪 Comparación de Experimentos
+
+Dentro de la interfaz de **MLflow** podrás visualizar y comparar:
+* **Métricas de Ajuste:** AIC y Partial AIC para cada configuración.
+* **Métricas Predictivas:** C-index (Índice de Concordancia).
+* **Artefactos:** Descarga directa de los archivos `.pkl` del modelo y el scaler para despliegue.
+
 
 
 --------
